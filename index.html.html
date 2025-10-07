@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Тренажёр английских слов: Семья</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        h1 { color: #333; margin-bottom: 15px; font-size: 1.4em; }
+        .progress { background: #f8f9fa; padding: 10px; border-radius: 10px; margin: 15px 0; }
+        .hint { color: #666; font-style: italic; margin: 15px 0; }
+        .word-display {
+            font-family: 'Courier New', monospace;
+            font-size: 2em;
+            letter-spacing: 4px;
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px dashed #dee2e6;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .buttons { display: flex; gap: 10px; margin-top: 20px; }
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+        #checkBtn { background: #28a745; color: white; }
+        #nextBtn { background: #007bff; color: white; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .correct { color: green; }
+        .incorrect { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Тренажёр английских слов: Семья</h1>
+        <div class="progress">Слово <span id="current">1</span> из <span id="total">10</span></div>
+        <div class="hint" id="hint">Подсказка: Семья</div>
+        <div class="word-display" id="wordDisplay">. . . . . .</div>
+        <input type="text" id="userGuess" placeholder="✏️ Введите слово" autocomplete="off">
+        <div id="result"></div>
+        <div class="buttons">
+            <button id="checkBtn">✅ Проверить</button>
+            <button id="nextBtn" disabled>➡️ Следующее</button>
+        </div>
+    </div>
+
+    <script>
+        const wordList = [
+            { english: "family", russian: "Семья" },
+            { english: "mother", russian: "Мать" },
+            { english: "father", russian: "Отец" },
+            { english: "sister", russian: "Сестра" },
+            { english: "brother", russian: "Брат" },
+            { english: "daughter", russian: "Дочь" },
+            { english: "son", russian: "Сын" },
+            { english: "parents", russian: "Родители" },
+            { english: "children", russian: "Дети" },
+            { english: "grandmother", russian: "Бабушка" }
+        ];
+
+        let currentWordIndex = 0;
+        let currentRevealLevel = 0;
+
+        function getElement(id) { return document.getElementById(id); }
+
+        function displayWord() {
+            const word = wordList[currentWordIndex];
+            getElement('hint').textContent = 'Подсказка: ' + word.russian;
+            getElement('current').textContent = currentWordIndex + 1;
+            getElement('total').textContent = wordList.length;
+            
+            let display = '';
+            for (let i = 0; i < word.english.length; i++) {
+                display += (i <= currentRevealLevel) ? word.english[i] + ' ' : '. ';
+            }
+            getElement('wordDisplay').textContent = display.trim();
+        }
+function checkGuess() {
+            const guess = getElement('userGuess').value.trim().toLowerCase();
+            const correct = wordList[currentWordIndex].english.toLowerCase();
+            const result = getElement('result');
+            
+            if (guess === correct) {
+                result.innerHTML = '<span class="correct">✅ Правильно!</span>';
+                getElement('nextBtn').disabled = false;
+                getElement('userGuess').disabled = true;
+            } else {
+                result.innerHTML = '<span class="incorrect">❌ Неверно!</span>';
+                currentRevealLevel = Math.min(currentRevealLevel + 2, wordList[currentWordIndex].english.length - 1);
+                displayWord();
+            }
+        }
+
+        function nextWord() {
+            currentWordIndex++;
+            currentRevealLevel = 0;
+            if (currentWordIndex < wordList.length) {
+                getElement('userGuess').value = '';
+                getElement('userGuess').disabled = false;
+                getElement('result').innerHTML = '';
+                getElement('nextBtn').disabled = true;
+                displayWord();
+                setTimeout(autoReveal, 3500);
+            } else {
+                getElement('container').innerHTML = '<h2>🎉 Тренировка завершена!</h2><button onclick="location.reload()">Начать заново</button>';
+            }
+        }
+
+        function autoReveal() {
+            if (currentRevealLevel < wordList[currentWordIndex].english.length - 1) {
+                currentRevealLevel++;
+                displayWord();
+                setTimeout(autoReveal, 3500);
+            }
+        }
+
+        // Запуск
+        getElement('checkBtn').onclick = checkGuess;
+        getElement('nextBtn').onclick = nextWord;
+        getElement('userGuess').onkeypress = function(e) {
+            if (e.key === 'Enter') checkGuess();
+        };
+
+        displayWord();
+        setTimeout(autoReveal, 3500);
+    </script>
+</body>
+</html>
